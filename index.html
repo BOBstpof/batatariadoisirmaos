@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batataria Dois Irmãos — Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --cor-primaria: #f97316;
+      --cor-destaque: #22c55e;
+      --cor-ambar: #facc15;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(249, 115, 22, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(250, 204, 21, 0.10), transparent 36%),
+        linear-gradient(180deg, #0d0c0b 0%, #090807 60%, #050505 100%);
+      color: #fff7ed;
+    }
+    .bg-primaria { background-color: var(--cor-primaria); }
+    .text-primaria { color: var(--cor-primaria); }
+    .border-primaria { border-color: var(--cor-primaria); }
+
+    .topo-preto {
+      background: rgba(12, 11, 10, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(249, 115, 22, 0.22);
+    }
+
+    /* Mesmo fundo da oferta do dia Big N, sem quadro girando, com palitos de batata frita caindo */
+    .hero-batatas {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 82% 35%, rgba(250, 204, 21, 0.24), transparent 46%),
+        linear-gradient(125deg, #9a3412 0%, #ea580c 48%, #d97706 100%);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 1.25rem;
+      box-shadow: 0 18px 34px -14px rgba(249, 115, 22, 0.52);
+    }
+    .palito-batata-caindo {
+      position: absolute;
+      top: -44px;
+      pointer-events: none;
+      opacity: 0;
+      user-select: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+      animation: cairPalitoBatata linear infinite;
+    }
+    @keyframes cairPalitoBatata {
+      0% {
+        transform: translateY(-38px) rotate(var(--rot-ini, -18deg)) scale(0.95);
+        opacity: 0;
+      }
+      14% {
+        opacity: 0.95;
+      }
+      86% {
+        opacity: 0.88;
+      }
+      100% {
+        transform: translateY(170px) rotate(var(--rot-fim, 195deg)) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* Vitrine da Oferta do Dia */
+    .vitrine-bign {
+      background:
+        radial-gradient(circle at 82% 38%, rgba(250, 204, 21, 0.24), transparent 45%),
+        linear-gradient(125deg, #9a3412 0%, #ea580c 48%, #d97706 100%);
+      box-shadow: 0 18px 34px -14px rgba(249, 115, 22, 0.55);
+    }
+    .quadro-oferta-img {
+      background-color: #140f0c;
+      border: 2px solid rgba(253, 224, 71, 0.45);
+      border-radius: 1rem;
+      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .img-oferta-estatica {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge-animado-bign {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: linear-gradient(90deg, #facc15, #fde047, #f59e0b);
+      color: #160e07;
+      animation: pulsarDestaque 1.8s ease-in-out infinite;
+    }
+    @keyframes pulsarDestaque {
+      0%, 100% {
+        transform: scale(1) translateX(0);
+        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55);
+      }
+      50% {
+        transform: scale(1.05) translateX(2px);
+        box-shadow: 0 0 16px 2px rgba(250, 204, 21, 0.45);
+      }
+    }
+
+    .card-produto {
+      background: linear-gradient(165deg, rgba(24, 18, 14, 0.96), rgba(13, 11, 10, 0.98));
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-produto:hover {
+      transform: translateY(-2px);
+      border-color: rgba(249, 115, 22, 0.55);
+      box-shadow: 0 14px 26px -14px rgba(249, 115, 22, 0.35);
+    }
+
+    .campo-preto {
+      background-color: #151210;
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      color: #fff7ed;
+    }
+    .campo-preto:focus {
+      outline: none;
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.22);
+    }
+
+    .card-pagamento {
+      border-radius: 1rem;
+      border: 1.5px solid rgba(249, 115, 22, 0.25);
+      background-color: #14110f;
+      color: #fef3c7;
+      transition: all 0.18s ease;
+    }
+    .card-pagamento:hover {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+    .card-pagamento.ativo {
+      border-color: #22c55e;
+      background: linear-gradient(145deg, rgba(22, 163, 74, 0.22), rgba(21, 128, 61, 0.14));
+      color: #ecfdf5;
+      box-shadow: 0 8px 20px -10px rgba(34, 197, 94, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <!-- CABEÇALHO ORGANIZADO PARA CELULAR -->
+  <header class="topo-preto px-4 pt-3 pb-3 sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto space-y-3">
+      <!-- Bloco central: Logo em cima e Nome embaixo com fundo da Big N e palitos de batata frita caindo -->
+      <div id="heroBatatasBox" class="hero-batatas py-5 px-4">
+        <div id="chuvaBatatas" class="absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 flex flex-col items-center justify-center text-center gap-2">
+          <div class="relative inline-flex items-center justify-center">
+            <div id="logoBox" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-400 to-orange-600 p-[2px] shadow-lg">
+              <div class="w-full h-full rounded-[14px] bg-[#120e0b] flex items-center justify-center font-black text-amber-300 text-xl overflow-hidden">
+                <img id="logoImg" src="" alt="Logo da Loja" class="w-full h-full object-cover hidden" />
+                <span id="logoFallback">BD</span>
+              </div>
+            </div>
+            <!-- Bolinha indicadora ao redor da logo: verde quando online/aberta -->
+            <span id="bolinhaLogoStatus" title="Loja online" class="w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#120e0b] shadow-md shadow-emerald-500/60 absolute -top-1 -right-1"></span>
+          </div>
+          <h1 id="nomeLojaHeader" class="font-black text-xl tracking-tight text-white drop-shadow">Batataria Dois Irmãos</h1>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-black/30 text-amber-200 border border-amber-300/30">
+            Crocantes na hora • Delivery
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra inferior do topo: Status da loja à esquerda, Admin e Carrinho separados no canto -->
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <div id="statusLojaBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35">
+            <span id="statusPonto" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="statusTexto">Loja aberta</span>
+          </div>
+          <span id="statusSyncBadge" class="hidden text-[11px] px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 font-semibold">
+            Nuvem ativa
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="abrirModalAdmin()" class="text-xs bg-[#171310] hover:bg-[#241d18] text-amber-100 px-3 py-2 rounded-xl font-semibold border border-orange-500/25 transition">
+            Admin
+          </button>
+          <button type="button" onclick="abrirCarrinho()" class="bg-gradient-to-r from-orange-600 to-amber-500 hover:brightness-110 text-white text-xs px-3.5 py-2 rounded-xl font-extrabold shadow-md shadow-orange-600/25 transition">
+            Carrinho (<span id="qtdSacolaTopo">0</span>)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+    <!-- AVISO QUANDO A LOJA ESTÁ FECHADA -->
+    <section id="avisoLojaFechada" class="hidden rounded-2xl bg-rose-950/60 border border-rose-500/45 p-4 text-center space-y-1">
+      <p class="font-extrabold text-rose-300 text-sm">Loja fechada no momento</p>
+      <p class="text-xs text-rose-100/80">O cardápio está disponível para consulta, mas novos pedidos estão pausados no instante.</p>
+    </section>
+
+    <!-- OFERTA DO DIA + IMAGEM QUADRADA SEM EFEITO -->
+    <section id="bannerPromocao" class="vitrine-bign rounded-2xl p-4 sm:p-5 text-white border border-amber-300/35">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-2 text-center sm:text-left flex-1">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span class="text-[11px] uppercase tracking-wider font-extrabold bg-black/30 px-2.5 py-0.5 rounded-full">Oferta do dia</span>
+            <span id="seloAnimadoBigN" class="badge-animado-bign text-[11px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full">
+              ⚡ MAIS PEDIDA • BIG N
+            </span>
+          </div>
+          <h2 id="bannerTitulo" class="text-xl sm:text-2xl font-black drop-shadow leading-tight">🔥 Batata Big N</h2>
+          <p id="bannerDescricao" class="text-xs sm:text-sm text-amber-50/95 leading-relaxed">
+            Calabresa, cheddar cremoso, queijo ralado e batata crocante no pote caprichado.
+          </p>
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
+            <span id="precoDestaqueBigN" class="text-lg sm:text-xl font-black text-emerald-400 bg-[#120d0a] px-3.5 py-1 rounded-xl border border-emerald-500/45 shadow-sm">
+              R$ 59,99
+            </span>
+            <button type="button" onclick="pedirBigNDireto()" class="bg-[#120d0a] hover:bg-[#1e1510] text-amber-200 font-extrabold text-xs px-4 py-2 rounded-xl border border-amber-300/40 shadow-md transition">
+              + Pedir Big N agora
+            </button>
+          </div>
+        </div>
+
+        <div class="quadro-oferta-img w-36 h-36 sm:w-44 sm:h-44 shrink-0 flex items-center justify-center">
+          <img id="fotoDestaqueBigN" src="" alt="Oferta do dia" class="img-oferta-estatica select-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIAS: BATATAS E BEBIDAS LADO A LADO -->
+    <section class="space-y-2.5">
+      <div id="listaCategorias" class="grid grid-cols-2 gap-2.5"></div>
+      <input id="campoBusca" type="search" oninput="renderizarCatalogo()" placeholder="Buscar batata ou bebida..." class="campo-preto w-full rounded-xl px-4 py-2.5 text-sm placeholder-amber-200/40" />
+    </section>
+
+    <!-- PRODUTOS -->
+    <section id="listaProdutos" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></section>
+
+    <!-- CONFIRMAÇÃO / LINK DIRETO WHATSAPP -->
+    <section id="caixaConfirmacao" class="hidden rounded-2xl bg-[#15110f] border border-emerald-500/50 p-4 space-y-3 shadow-lg">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-emerald-400 text-base">Pedido registrado!</h3>
+        <span id="confirmacaoId" class="text-xs bg-[#0c0a09] px-2.5 py-1 rounded-full text-amber-200 border border-orange-500/20"></span>
+      </div>
+      <p id="avisoPixConfirmacao" class="hidden text-xs bg-amber-500/15 border border-amber-400/40 text-amber-200 rounded-xl p-3">
+        Pagamento em <strong>PIX</strong>: o link <code>wa.me</code> não anexa arquivos automaticamente. Seu pedido já está salvo; ao abrir o WhatsApp, anexe e envie o comprovante na conversa.
+      </p>
+      <a id="linkWhatsAppDireto" href="#" target="_top" rel="noopener noreferrer" class="block w-full text-center bg-gradient-to-r from-emerald-600 to-green-500 hover:brightness-110 text-white font-extrabold py-3.5 px-4 rounded-xl shadow">
+        ENVIAR PEDIDO PARA A LANCHONETE
+      </a>
+      <button type="button" onclick="copiarReciboAtual()" class="w-full bg-[#1f1916] hover:bg-[#2a221e] text-amber-100 border border-orange-500/25 text-sm font-semibold py-2.5 px-4 rounded-xl">
+        Copiar recibo do pedido
+      </button>
+      <pre id="previewRecibo" class="text-xs bg-[#0b0908] text-amber-100 p-3 rounded-xl whitespace-pre-wrap overflow-x-auto border border-orange-500/15"></pre>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR DO CARRINHO -->
+  <div id="barraCarrinho" class="fixed bottom-0 inset-x-0 bg-[#100d0b]/95 backdrop-blur border-t border-orange-500/25 p-3 z-20 hidden shadow-2xl">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs text-amber-200/70">Total do carrinho</p>
+        <p id="totalBarraCarrinho" class="font-extrabold text-base text-white">R$ 0,00</p>
+      </div>
+      <button type="button" onclick="abrirCarrinho()" class="bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold px-5 py-3 rounded-xl text-sm shadow">
+        Ver carrinho
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL CUSTOMIZAÇÃO DE PRODUTO -->
+  <div id="modalProduto" class="fixed inset-0 bg-black/80 z-40 hidden items-end sm:items-center justify-center p-3">
+    <div class="bg-[#14100e] border border-orange-500/30 rounded-2xl w-full max-w-lg p-4 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img id="mpFoto" src="" alt="" class="w-16 h-16 rounded-xl object-cover bg-[#0b0908] border border-orange-500/25 shrink-0" />
+          <div>
+            <h3 id="mpNome" class="font-extrabold text-lg text-white"></h3>
+            <p id="mpDescricao" class="text-xs text-amber-100/70 mt-0.5"></p>
+          </div>
+        </div>
+        <button type="button" onclick="fecharModalProduto()" class="text-amber-200/70 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <div id="mpOpcoes" class="space-y-1.5">
+        <p class="text-xs font-bold text-amber-300 uppercase">Tamanho / Sabor</p>
+        <div id="mpListaOpcoes" class="space-y-1.5"></div>
+      </div>
+      <div id="mpAdicionaisBox" class="space-y-1.5">
+        <p class="text-xs font-bold text-amber-300 uppercase">Adicionais</p>
+        <div id="mpListaAdicionais" class="space-y-1.5"></div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-amber-300 uppercase mb-1">Observações</label>
+        <input id="mpObs" type="text" placeholder="Ex.: Sem cebola, sem gelo..." class="campo-preto w-full rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-orange-500/20">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="alterarQtdModal(-1)" class="w-8 h-8 rounded-lg bg-[#1f1916] border border-orange-500/25 font-bold text-white">-</button>
+          <span id="mpQtd" class="font-bold w-6 text-center text-white">1</span>
+          <button type="button" onclick="alterarQtdModal(1)" class="w-8 h-8 rounded-lg bg-[#1f1916] border border-orange-500/25 font-bold text-white">+</button>
+        </div>
+        <button type="button" onclick="confirmarAdicionarItem()" class="bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow">
+          Adicionar • <span id="mpPrecoTotal">R$ 0,00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHECKOUT / CARRINHO -->
+  <div id="modalCheckout" class="fixed inset-0 bg-black/85 z-40 hidden items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#14100e] border border-orange-500/30 rounded-2xl w-full max-w-xl p-4 sm:p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-orange-500/20 pb-3">
+        <h3 class="font-extrabold text-lg text-white">Seu Carrinho & Entrega</h3>
+        <button type="button" onclick="fecharCarrinho()" class="text-amber-200/70 hover:text-white px-2 py-1">✕</button>
+      </div>
+
+      <div id="itensCarrinhoLista" class="space-y-2"></div>
+
+      <form id="formPedido" onsubmit="aoEnviarPedidoForm(event)" class="space-y-3">
+        <p class="text-xs font-bold uppercase text-amber-400">Dados do cliente e endereço</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="cliNome" type="text" required placeholder="Nome completo" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+          <input id="cliTelefone" type="tel" required placeholder="WhatsApp (ex: 87 99999-9999)" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <input id="cliEndereco" type="text" required placeholder="Rua / Avenida" class="campo-preto col-span-2 rounded-xl px-3 py-2 text-sm" />
+          <input id="cliNumero" type="text" required placeholder="Número" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="cliBairro" type="text" required placeholder="Bairro" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+          <input id="cliReferencia" type="text" placeholder="Ponto de referência" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+        </div>
+
+        <p class="text-xs font-bold uppercase text-amber-400 pt-1">Forma de pagamento</p>
+        <input id="pagMetodo" type="hidden" value="PIX" />
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="btnPagPIX" onclick="selecionarMetodoPagamento('PIX')" class="card-pagamento ativo p-3 text-center flex flex-col items-center justify-center gap-1 cursor-pointer">
+            <span class="text-xs font-extrabold">PIX</span>
+            <span class="text-[10px] opacity-80">Transferência</span>
+          </button>
+          <button type="button" id="btnPagCartao" onclick="selecionarMetodoPagamento('Cartão na entrega')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1 cursor-pointer">
+            <span class="text-xs font-extrabold">Cartão</span>
+            <span class="text-[10px] opacity-80">Crédito/Débito</span>
+          </button>
+          <button type="button" id="btnPagDinheiro" onclick="selecionarMetodoPagamento('Dinheiro')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1 cursor-pointer">
+            <span class="text-xs font-extrabold">Dinheiro</span>
+            <span class="text-[10px] opacity-80">Na entrega</span>
+          </button>
+        </div>
+
+        <div id="blocoPix" class="bg-[#1b1512] border border-emerald-500/35 rounded-2xl p-3 space-y-2 text-xs">
+          <p class="text-amber-100">Chave PIX da loja: <strong id="chavePixExibida" class="text-emerald-400">87991927187</strong></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copiarChavePix()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 px-3 py-1.5 rounded-xl font-semibold border border-emerald-500/40">
+              Copiar chave PIX
+            </button>
+            <label class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 px-3 py-1.5 rounded-xl font-semibold border border-emerald-500/40 cursor-pointer">
+              Selecionar comprovante
+              <input id="pixComprovanteArquivo" type="file" accept="image/*,.pdf" onchange="aoSelecionarComprovante(event)" class="hidden" />
+            </label>
+            <span id="nomeComprovantePix" class="text-amber-200/65">Nenhum arquivo escolhido</span>
+          </div>
+          <p class="text-amber-300/90">Nota: links <code>wa.me</code> não anexam arquivos sozinhos; o pedido fica salvo e você envia o comprovante na conversa do WhatsApp.</p>
+        </div>
+
+        <div id="blocoDinheiro" class="hidden bg-[#1b1512] border border-emerald-500/35 rounded-2xl p-3 space-y-2 text-xs">
+          <label class="flex items-center gap-2 text-amber-100 font-semibold">
+            <input id="precisaTroco" type="checkbox" onchange="calcularTrocoPreview()" class="accent-emerald-500 rounded" />
+            Precisa de troco?
+          </label>
+          <div id="campoValorTrocoBox" class="hidden space-y-1">
+            <input id="valorTrocoPara" type="number" step="0.01" min="0" oninput="calcularTrocoPreview()" placeholder="Troco para quanto? (ex: 50.00)" class="campo-preto w-full rounded-xl px-3 py-2 text-sm" />
+            <p id="textoTrocoCalculado" class="text-emerald-400 font-semibold"></p>
+          </div>
+        </div>
+
+        <div class="bg-[#0b0908] rounded-2xl p-3 space-y-1 text-sm border border-orange-500/20">
+          <div class="flex justify-between text-amber-100/70"><span>Subtotal</span><span id="resSubtotal">R$ 0,00</span></div>
+          <div class="flex justify-between text-amber-100/70"><span>Taxa de entrega</span><span id="resTaxa">R$ 5,00</span></div>
+          <div class="flex justify-between font-extrabold text-base text-white pt-1 border-t border-orange-500/20">
+            <span>Total</span><span id="resTotal">R$ 0,00</span>
+          </div>
+        </div>
+
+        <button id="btnEnviarPedido" type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-green-500 hover:brightness-110 text-white font-black py-4 rounded-2xl text-sm tracking-wide shadow-lg">
+          ENVIAR PEDIDO PARA A LANCHONETE
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PAINEL ADMINISTRATIVO -->
+  <div id="modalAdmin" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-3">
+    <div class="bg-[#14100e] border border-orange-500/30 rounded-2xl w-full max-w-2xl p-4 sm:p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-orange-500/20 pb-3">
+        <h3 class="font-extrabold text-lg text-white">Painel Administrativo</h3>
+        <button type="button" onclick="fecharModalAdmin()" class="text-amber-200/70 hover:text-white px-2 py-1">✕</button>
+      </div>
+
+      <div id="adminLoginBox" class="space-y-3 py-2">
+        <input id="adminSenhaInput" type="password" placeholder="Digite a senha" class="campo-preto w-full rounded-xl px-3 py-2.5 text-sm" />
+        <button type="button" onclick="entrarAdmin()" class="bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow">Entrar</button>
+      </div>
+
+      <div id="adminConteudoBox" class="hidden space-y-4">
+        <div class="flex flex-wrap gap-2 border-b border-orange-500/20 pb-2 text-xs font-bold">
+          <button type="button" onclick="trocarAbaAdmin('pedidos')" class="px-3 py-1.5 rounded-xl bg-[#1f1916] hover:bg-[#2a221e] text-amber-100 border border-orange-500/25">Pedidos (<span id="qtdPedidosAdmin">0</span>)</button>
+          <button type="button" onclick="trocarAbaAdmin('produtos')" class="px-3 py-1.5 rounded-xl bg-[#1f1916] hover:bg-[#2a221e] text-amber-100 border border-orange-500/25">Produtos & Fotos</button>
+          <button type="button" onclick="trocarAbaAdmin('config')" class="px-3 py-1.5 rounded-xl bg-[#1f1916] hover:bg-[#2a221e] text-amber-100 border border-orange-500/25">Logo, Link & Loja</button>
+        </div>
+
+        <div id="abaAdminPedidos" class="space-y-2.5"></div>
+
+        <div id="abaAdminProdutos" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#1b1512] border border-orange-500/20 p-3 rounded-2xl">
+            <input id="novoProdNome" type="text" placeholder="Nome do produto" class="campo-preto rounded-xl px-3 py-2 text-xs" />
+            <select id="novoProdCat" class="campo-preto rounded-xl px-3 py-2 text-xs">
+              <option value="Batatas">Batatas</option>
+              <option value="Bebidas">Bebidas</option>
+            </select>
+            <input id="novoProdPreco" type="number" step="0.01" placeholder="Preço (ex: 24.90)" class="campo-preto rounded-xl px-3 py-2 text-xs" />
+            <input id="novoProdFoto" type="text" placeholder="URL da foto (opcional)" class="campo-preto sm:col-span-2 rounded-xl px-3 py-2 text-xs" />
+            <label class="bg-[#261e1a] hover:bg-[#332823] text-white font-semibold rounded-xl px-3 py-2 text-xs text-center border border-orange-500/25 cursor-pointer">
+              Enviar foto
+              <input id="novoProdArquivo" type="file" accept="image/*" onchange="aoEscolherFotoNovoProduto(event)" class="hidden" />
+            </label>
+            <input id="novoProdDesc" type="text" placeholder="Descrição curta" class="campo-preto sm:col-span-2 rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="adicionarNovoProduto()" class="bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold rounded-xl px-3 py-2 text-xs shadow">+ Cadastrar</button>
+          </div>
+
+          <div id="editorProdutoBox" class="hidden bg-[#1b1512] border border-amber-400/35 rounded-2xl p-3 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <p class="font-bold text-white">Editar: <span id="editProdTitulo" class="text-amber-300"></span></p>
+              <button type="button" onclick="fecharEditorProduto()" class="text-amber-200/70 hover:text-white">Cancelar</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="editProdNome" type="text" placeholder="Nome" class="campo-preto rounded-xl px-3 py-2" />
+              <select id="editProdCat" class="campo-preto rounded-xl px-3 py-2">
+                <option value="Batatas">Batatas</option>
+                <option value="Bebidas">Bebidas</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <input id="editProdFotoUrl" type="text" placeholder="URL da foto ou arquivo" class="campo-preto w-full rounded-xl px-3 py-2" />
+              <label class="bg-[#261e1a] hover:bg-[#332823] text-white px-3 py-2 rounded-xl font-semibold border border-orange-500/25 cursor-pointer shrink-0">
+                Trocar foto
+                <input id="editProdArquivo" type="file" accept="image/*" onchange="aoEscolherFotoEdicaoProduto(event)" class="hidden" />
+              </label>
+            </div>
+            <textarea id="editProdDesc" rows="2" placeholder="Descrição..." class="campo-preto w-full rounded-xl px-3 py-2"></textarea>
+            <button type="button" onclick="salvarEdicaoProduto()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl">Salvar alterações</button>
+          </div>
+
+          <div id="listaAdminProdutos" class="space-y-2"></div>
+        </div>
+
+        <div id="abaAdminConfig" class="hidden space-y-3 text-xs">
+          <div class="bg-amber-400/10 border border-amber-400/30 rounded-2xl p-3 space-y-1.5">
+            <p class="font-bold text-amber-300">Para aparecer igual em qualquer celular e link:</p>
+            <p class="text-amber-100/85">1. Publique este arquivo em um link <strong>https://</strong> (GitHub Pages, Netlify Drop ou Vercel) e mande esse link para o celular em vez do arquivo solto.</p>
+            <p class="text-amber-100/85">2. Seu <strong>Firebase Realtime Database</strong> já está configurado para sincronizar direto na nuvem, e você também pode usar <strong>Baixar HTML atualizado</strong> para salvar tudo dentro do arquivo.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-amber-200/75 mb-1">Nome da loja</label>
+              <input id="cfgNomeLoja" type="text" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Funcionamento da loja</label>
+              <select id="cfgLojaAberta" class="campo-preto w-full rounded-xl px-3 py-2">
+                <option value="true">Loja online (Aberta para pedidos)</option>
+                <option value="false">Loja fechada (Bloqueia novos pedidos)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Logo da loja (URL ou arquivo)</label>
+              <div class="flex gap-2">
+                <input id="cfgLogoUrl" type="text" placeholder="https://... ou arquivo" class="campo-preto w-full rounded-xl px-3 py-2" />
+                <label class="bg-[#261e1a] hover:bg-[#332823] text-white px-3 py-2 rounded-xl font-semibold border border-orange-500/25 cursor-pointer shrink-0">
+                  Arquivo
+                  <input id="cfgLogoArquivo" type="file" accept="image/*" onchange="aoEscolherLogo(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">WhatsApp da loja (55 + DDD + número)</label>
+              <input id="cfgWhatsapp" type="text" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Chave PIX</label>
+              <input id="cfgPix" type="text" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Taxa de entrega (R$)</label>
+              <input id="cfgTaxa" type="number" step="0.01" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Preço da Batata Big N (R$ — deixe vazio p/ ocultar)</label>
+              <input id="cfgPrecoBigN" type="number" step="0.01" min="0" placeholder="Ex: 59.99 (vazio = sem preço)" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Selo animado da Batata Big N</label>
+              <input id="cfgSeloBigN" type="text" placeholder="Ex: ⚡ MAIS PEDIDA • BIG N" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Imagem da Oferta do Dia (URL ou arquivo)</label>
+              <div class="flex gap-2">
+                <input id="cfgFotoBigNUrl" type="text" placeholder="https://... ou arquivo" class="campo-preto w-full rounded-xl px-3 py-2" />
+                <label class="bg-[#261e1a] hover:bg-[#332823] text-white px-3 py-2 rounded-xl font-semibold border border-orange-500/25 cursor-pointer shrink-0">
+                  Foto
+                  <input id="cfgFotoBigNArquivo" type="file" accept="image/*" onchange="aoEscolherFotoBigN(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Cor principal</label>
+              <input id="cfgCor" type="color" class="w-full h-10 bg-[#151210] border border-orange-500/25 rounded-xl p-1" />
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Senha do admin</label>
+              <input id="cfgSenha" type="text" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-amber-200/75 mb-1">URL do Firebase Realtime Database</label>
+              <input id="cfgFirebaseUrl" type="text" placeholder="https://batataria-dois-irmaos-default-rtdb.firebaseio.com" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-amber-200/75 mb-1">Título do destaque (Oferta do dia)</label>
+            <input id="cfgBannerTitulo" type="text" class="campo-preto w-full rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-amber-200/75 mb-1">Descrição do destaque</label>
+            <input id="cfgBannerDesc" type="text" class="campo-preto w-full rounded-xl px-3 py-2" />
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="salvarConfigAdmin()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl">Salvar configurações</button>
+            <button type="button" onclick="baixarHtmlAtualizado()" class="bg-gradient-to-r from-orange-600 to-amber-500 hover:brightness-110 text-white font-bold px-4 py-2.5 rounded-xl">Baixar HTML atualizado</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (compatível com arquivo único no navegador) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLWaQWIL9K6YSZJUPJZCH9J8Nf5u6XHqA",
+      authDomain: "batataria-dois-irmaos.firebaseapp.com",
+      databaseURL: "https://batataria-dois-irmaos-default-rtdb.firebaseio.com",
+      projectId: "batataria-dois-irmaos",
+      storageBucket: "batataria-dois-irmaos.firebasestorage.app",
+      messagingSenderId: "881976752820",
+      appId: "1:881976752820:web:5734879626fe7cd1b7f5e1",
+      measurementId: "G-NJ5D8PDESH"
+    };
+
+    let firebaseApp = null;
+    let firebaseAnalytics = null;
+    try {
+      if (typeof firebase !== "undefined" && firebase.apps && !firebase.apps.length) {
+        firebaseApp = firebase.initializeApp(firebaseConfig);
+        if (typeof firebase.analytics === "function") {
+          firebaseAnalytics = firebase.analytics();
+        }
+      }
+    } catch {
+      // Analytics ou inicialização opcional não bloqueiam o site
+    }
+
+    const STORAGE_KEY = "batataria_dois_irmaos_v13";
+    const NUMERO_WHATSAPP_PADRAO = "5587991927187";
+    const FIREBASE_DB_URL_PADRAO = firebaseConfig.databaseURL || "https://batataria-dois-irmaos-default-rtdb.firebaseio.com";
+
+    function criarPalitoBatataFritaSvgDataUri() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="52" viewBox="0 0 18 52">
+        <defs>
+          <linearGradient id="pf" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#d97706"/>
+            <stop offset="30%" stop-color="#fde68a"/>
+            <stop offset="68%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#92400e"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="2" width="10" height="48" rx="3.2" fill="url(#pf)" stroke="#78350f" stroke-width="1.4"/>
+        <line x1="7" y1="6" x2="7" y2="46" stroke="#fffbeb" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+        <circle cx="10.5" cy="15" r="0.9" fill="#fef3c7"/>
+        <circle cx="6.8" cy="27" r="0.85" fill="#78350f" opacity="0.55"/>
+        <circle cx="10.2" cy="39" r="0.9" fill="#fef3c7"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function iniciarEfeitoBatatasCaindo() {
+      const container = document.getElementById("chuvaBatatas");
+      if (!container) return;
+      const palitoSrc = criarPalitoBatataFritaSvgDataUri();
+      const configuracoes = [
+        { left: "3%", w: 13, h: 38, dur: "4.9s", delay: "0s", rotIni: "-22deg", rotFim: "175deg" },
+        { left: "9%", w: 11, h: 32, dur: "5.8s", delay: "1.1s", rotIni: "18deg", rotFim: "-185deg" },
+        { left: "15%", w: 15, h: 44, dur: "5.2s", delay: "2.3s", rotIni: "-28deg", rotFim: "160deg" },
+        { left: "21%", w: 12, h: 35, dur: "6.1s", delay: "0.6s", rotIni: "22deg", rotFim: "205deg" },
+        { left: "27%", w: 14, h: 41, dur: "5.0s", delay: "2.8s", rotIni: "-14deg", rotFim: "190deg" },
+        { left: "33%", w: 11, h: 33, dur: "5.9s", delay: "1.5s", rotIni: "18deg", rotFim: "-170deg" },
+        { left: "39%", w: 15, h: 43, dur: "5.3s", delay: "0.3s", rotIni: "-24deg", rotFim: "195deg" },
+        { left: "45%", w: 12, h: 36, dur: "5.7s", delay: "2.0s", rotIni: "12deg", rotFim: "165deg" },
+        { left: "51%", w: 15, h: 44, dur: "4.8s", delay: "0.9s", rotIni: "-19deg", rotFim: "-200deg" },
+        { left: "57%", w: 12, h: 35, dur: "6.2s", delay: "2.5s", rotIni: "26deg", rotFim: "180deg" },
+        { left: "63%", w: 14, h: 40, dur: "5.4s", delay: "0.2s", rotIni: "-15deg", rotFim: "155deg" },
+        { left: "69%", w: 11, h: 33, dur: "5.8s", delay: "1.7s", rotIni: "21deg", rotFim: "-175deg" },
+        { left: "75%", w: 15, h: 43, dur: "5.1s", delay: "2.7s", rotIni: "-27deg", rotFim: "200deg" },
+        { left: "81%", w: 12, h: 36, dur: "6.0s", delay: "0.8s", rotIni: "14deg", rotFim: "170deg" },
+        { left: "87%", w: 14, h: 41, dur: "5.5s", delay: "1.4s", rotIni: "-22deg", rotFim: "-165deg" },
+        { left: "93%", w: 12, h: 35, dur: "5.6s", delay: "2.2s", rotIni: "19deg", rotFim: "185deg" }
+      ];
+
+      container.innerHTML = configuracoes
+        .map(
+          (b) => `<img src="${palitoSrc}" alt="" class="palito-batata-caindo" style="left:${b.left};width:${b.w}px;height:${b.h}px;animation-duration:${b.dur};animation-delay:${b.delay};--rot-ini:${b.rotIni};--rot-fim:${b.rotFim};" />`
+        )
+        .join("");
+    }
+
+    function criarArteBatataBigN3D() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+        <defs>
+          <radialGradient id="brilho" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#fde047" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#140f0c" stop-opacity="1"/>
+          </radialGradient>
+          <linearGradient id="pote" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.36"/>
+            <stop offset="45%" stop-color="#e2e8f0" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.34"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="#140f0c"/>
+        <circle cx="120" cy="125" r="105" fill="url(#brilho)"/>
+        <ellipse cx="120" cy="72" rx="74" ry="26" fill="#fbbf24"/>
+        <path d="M46 72 L66 192 Q120 214 174 192 L194 72 Z" fill="url(#pote)" stroke="#fde68a" stroke-opacity="0.55" stroke-width="2"/>
+        <path d="M52 96 Q120 124 188 96 L182 142 Q120 166 58 142 Z" fill="#f59e0b" fill-opacity="0.82"/>
+        <rect x="64" y="34" width="12" height="44" rx="4" transform="rotate(-14 70 56)" fill="#fcd34d"/>
+        <rect x="86" y="26" width="12" height="50" rx="4" transform="rotate(-5 92 51)" fill="#fde047"/>
+        <rect x="112" y="24" width="13" height="52" rx="4" fill="#fbbf24"/>
+        <rect x="138" y="28" width="12" height="48" rx="4" transform="rotate(8 144 52)" fill="#fde047"/>
+        <rect x="160" y="36" width="12" height="42" rx="4" transform="rotate(16 166 57)" fill="#f59e0b"/>
+        <circle cx="88" cy="64" r="7" fill="#b91c1c"/>
+        <circle cx="122" cy="58" r="8" fill="#991b1b"/>
+        <circle cx="152" cy="65" r="7" fill="#b91c1c"/>
+        <circle cx="105" cy="78" r="6" fill="#dc2626"/>
+        <circle cx="136" cy="79" r="6" fill="#b91c1c"/>
+        <path d="M56 76 Q85 96 112 77 T178 78" fill="none" stroke="#fef9c3" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const FOTO_BIG_N_PADRAO = criarArteBatataBigN3D();
+
+    function criarFotoIlustrativa(titulo, subtitulo, corFundo) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${corFundo}"/>
+            <stop offset="100%" stop-color="#120c08"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="260" fill="url(#g)"/>
+        <circle cx="335" cy="48" r="76" fill="#facc15" fill-opacity="0.11"/>
+        <circle cx="65" cy="220" r="64" fill="#f97316" fill-opacity="0.14"/>
+        <text x="24" y="118" fill="#ffffff" font-family="system-ui, sans-serif" font-size="25" font-weight="800">${titulo}</text>
+        <text x="24" y="152" fill="#fde047" font-family="system-ui, sans-serif" font-size="14" font-weight="600">${subtitulo}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const estadoPadrao = {
+      config: {
+        nomeLoja: "Batataria Dois Irmãos",
+        logoUrl: "",
+        lojaAberta: true,
+        whatsapp: NUMERO_WHATSAPP_PADRAO,
+        chavePix: "87991927187",
+        taxaEntrega: 5.0,
+        corPrimaria: "#f97316",
+        senhaAdmin: "071420",
+        bannerTitulo: "🔥 Batata Big N",
+        bannerDescricao: "Calabresa, cheddar cremoso, queijo ralado e batata crocante no pote caprichado.",
+        seloBigN: "⚡ MAIS PEDIDA • BIG N",
+        precoBigN: 59.99,
+        fotoBigN: FOTO_BIG_N_PADRAO,
+        firebaseUrl: FIREBASE_DB_URL_PADRAO
+      },
+      produtos: [
+        {
+          id: 101,
+          nome: "BIG N",
+          categoria: "Batatas",
+          preco: 59.99,
+          descricao: "A queridinha da casa! Porção bem servida com batata frita crocante, calabresa, cheddar e queijo ralado.",
+          foto: FOTO_BIG_N_PADRAO,
+          ativo: true,
+          opcoes: [],
+          adicionais: []
+        },
+        {
+          id: 1,
+          nome: "BIG JOVEM",
+          categoria: "Batatas",
+          preco: 9.99,
+          descricao: "Ingredientes: batata frita, ketchup, maionese da casa, calabresa, cheddar e queijo ralado. Porção: serve 2 pessoas.",
+          foto: criarFotoIlustrativa("BIG JOVEM", "Serve 2 pessoas • Batatas", "#9a3412"),
+          ativo: true,
+          opcoes: [],
+          adicionais: []
+        },
+        {
+          id: 2,
+          nome: "BIG FOME",
+          categoria: "Batatas",
+          preco: 19.99,
+          descricao: "Ingredientes: batata frita, ketchup, maionese da casa, calabresa, cheddar e queijo ralado. Porção: serve 3 pessoas.",
+          foto: criarFotoIlustrativa("BIG FOME", "Serve 3 pessoas • Batatas", "#b45309"),
+          ativo: true,
+          opcoes: [],
+          adicionais: []
+        },
+        {
+          id: 3,
+          nome: "BIG GG",
+          categoria: "Batatas",
+          preco: 29.99,
+          descricao: "Ingredientes: batata frita, ketchup, maionese da casa, calabresa, cheddar e queijo ralado. Porção: serve 4 pessoas.",
+          foto: criarFotoIlustrativa("BIG GG", "Serve 4 pessoas • Batatas", "#c2410c"),
+          ativo: true,
+          opcoes: [],
+          adicionais: []
+        },
+        {
+          id: 4,
+          nome: "BIG NEM",
+          categoria: "Batatas",
+          preco: 59.99,
+          descricao: "Ingredientes: batata frita, ketchup, maionese da casa, calabresa, cheddar e queijo ralado. Porção: serve 5 ou mais pessoas.",
+          foto: criarFotoIlustrativa("BIG NEM", "Serve 5+ pessoas • Batatas", "#ea580c"),
+          ativo: true,
+          opcoes: [],
+          adicionais: []
+        },
+        {
+          id: 5,
+          nome: "Refrigerante Lata 350ml",
+          categoria: "Bebidas",
+          preco: 6.0,
+          descricao: "Refrigerante bem gelado para acompanhar o pedido.",
+          foto: criarFotoIlustrativa("Refrigerante Lata", "Bebidas • 350ml", "#7c2d12"),
+          ativo: true,
+          opcoes: [
+            { nome: "Coca-Cola", extra: 0 },
+            { nome: "Coca-Cola Zero", extra: 0 },
+            { nome: "Guaraná Antarctica", extra: 0 },
+            { nome: "Fanta Laranja", extra: 0 }
+          ],
+          adicionais: []
+        },
+        {
+          id: 6,
+          nome: "Refrigerante 1 Litro",
+          categoria: "Bebidas",
+          preco: 10.0,
+          descricao: "Garrafa de 1 litro bem gelada.",
+          foto: criarFotoIlustrativa("Refrigerante 1L", "Bebidas • 1 Litro", "#92400e"),
+          ativo: true,
+          opcoes: [
+            { nome: "Coca-Cola 1L", extra: 2.0 },
+            { nome: "Guaraná 1L", extra: 0 },
+            { nome: "Fanta Laranja 1L", extra: 0 }
+          ],
+          adicionais: []
+        }
+      ],
+      pedidos: [],
+      ultimoReciboTexto: "",
+      ultimoLinkWhatsApp: "#",
+      ultimoComprovantePix: null
+    };
+
+    function normalizarCategoria(cat) {
+      return cat === "Bebidas" ? "Bebidas" : "Batatas";
+    }
+
+    function normalizarEstado(dados) {
+      const base = structuredClone(estadoPadrao);
+      const parsed = dados && typeof dados === "object" ? dados : {};
+      const produtosNormalizados = Array.isArray(parsed.produtos)
+        ? parsed.produtos.map((p) => ({ ...p, categoria: normalizarCategoria(p.categoria) }))
+        : base.produtos;
+
+      return {
+        ...base,
+        ...parsed,
+        produtos: produtosNormalizados,
+        config: { ...base.config, ...(parsed.config || {}) }
+      };
+    }
+
+    function carregarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(estadoPadrao);
+        return normalizarEstado(JSON.parse(raw));
+      } catch {
+        return structuredClone(estadoPadrao);
+      }
+    }
+
+    let state = carregarEstado();
+    let carrinho = [];
+    let categoriaAtiva = "Batatas";
+    let produtoEmModal = null;
+    let qtdModal = 1;
+    let comprovanteSelecionado = null;
+    let fotoNovoProdutoTemp = "";
+    let produtoEditandoId = null;
+    let fotoEdicaoProdutoTemp = "";
+
+    function obterUrlFirebase() {
+      const url = (state.config && state.config.firebaseUrl) || FIREBASE_DB_URL_PADRAO || "";
+      return url.trim().replace(/\/+$/, "");
+    }
+
+    async function sincronizarParaNuvem() {
+      const baseUrl = obterUrlFirebase();
+      if (!baseUrl) return;
+      try {
+        const payload = {
+          config: state.config,
+          produtos: state.produtos,
+          atualizadoEm: Date.now()
+        };
+        await fetch(`${baseUrl}/vitrine.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        // Falha de rede não bloqueia o uso local
+      }
+    }
+
+    async function carregarDaNuvemSeDisponivel() {
+      const baseUrl = obterUrlFirebase();
+      document.getElementById("statusSyncBadge").classList.toggle("hidden", !baseUrl);
+      if (!baseUrl) return;
+      try {
+        const resp = await fetch(`${baseUrl}/vitrine.json`, { cache: "no-store" });
+        if (!resp.ok) return;
+        const nuvem = await resp.json();
+        if (!nuvem || typeof nuvem !== "object") return;
+
+        state.config = {
+          ...state.config,
+          ...(nuvem.config || {}),
+          firebaseUrl: baseUrl
+        };
+        if (Array.isArray(nuvem.produtos)) {
+          state.produtos = nuvem.produtos.map((p) => ({ ...p, categoria: normalizarCategoria(p.categoria) }));
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        aplicarTema();
+        renderizarCatalogo();
+      } catch {
+        // Mantém estado local caso offline
+      }
+    }
+
+    function salvarEstado(sincronizarNuvem = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (sincronizarNuvem) {
+        sincronizarParaNuvem();
+      }
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function higienizarWhatsApp(numeroBruto) {
+      const digitos = String(numeroBruto || NUMERO_WHATSAPP_PADRAO).replace(/\D/g, "");
+      if (!digitos) return NUMERO_WHATSAPP_PADRAO;
+      return digitos.startsWith("55") ? digitos : `55${digitos}`;
+    }
+
+    function obterPrecoBigNAtual() {
+      const raw = state.config ? state.config.precoBigN : 59.99;
+      if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+      const num = Number(raw);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function pedirBigNDireto() {
+      const prodBigN = state.produtos.find((p) => p.id === 101 || /^BIG\s*N$/i.test(p.nome));
+      if (prodBigN) {
+        abrirModalProduto(prodBigN.id);
+      }
+    }
+
+    function formatarTituloComFoguinho(tituloBruto) {
+      const texto = String(tituloBruto || "Batata Big N").trim();
+      return texto.startsWith("🔥") ? texto : `🔥 ${texto}`;
+    }
+
+    function aplicarTema() {
+      document.documentElement.style.setProperty("--cor-primaria", state.config.corPrimaria || "#f97316");
+      document.getElementById("nomeLojaHeader").textContent = state.config.nomeLoja;
+      document.title = `${state.config.nomeLoja} — Delivery`;
+      document.getElementById("logoFallback").textContent = (state.config.nomeLoja || "BD").slice(0, 2).toUpperCase();
+      document.getElementById("statusSyncBadge").classList.toggle("hidden", !obterUrlFirebase());
+
+      const logoImg = document.getElementById("logoImg");
+      if (state.config.logoUrl) {
+        logoImg.src = state.config.logoUrl;
+        logoImg.classList.remove("hidden");
+        document.getElementById("logoFallback").classList.add("hidden");
+      } else {
+        logoImg.classList.add("hidden");
+        document.getElementById("logoFallback").classList.remove("hidden");
+      }
+
+      const aberta = state.config.lojaAberta !== false;
+      const badge = document.getElementById("statusLojaBadge");
+      const ponto = document.getElementById("statusPonto");
+      const texto = document.getElementById("statusTexto");
+      const bolinhaLogo = document.getElementById("bolinhaLogoStatus");
+      const avisoFechada = document.getElementById("avisoLojaFechada");
+      const btnEnviarPedido = document.getElementById("btnEnviarPedido");
+
+      if (aberta) {
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35";
+        ponto.className = "w-2 h-2 rounded-full bg-emerald-400";
+        texto.textContent = "Loja aberta";
+        bolinhaLogo.className = "w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#120e0b] shadow-md shadow-emerald-500/60 absolute -top-1 -right-1";
+        bolinhaLogo.title = "Loja online";
+        avisoFechada.classList.add("hidden");
+        if (btnEnviarPedido) {
+          btnEnviarPedido.disabled = false;
+          btnEnviarPedido.className = "w-full bg-gradient-to-r from-emerald-600 to-green-500 hover:brightness-110 text-white font-black py-4 rounded-2xl text-sm tracking-wide shadow-lg";
+          btnEnviarPedido.textContent = "ENVIAR PEDIDO PARA A LANCHONETE";
+        }
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/35";
+        ponto.className = "w-2 h-2 rounded-full bg-rose-400";
+        texto.textContent = "Loja fechada";
+        bolinhaLogo.className = "w-4 h-4 rounded-full bg-rose-500 border-2 border-[#120e0b] shadow-md shadow-rose-500/60 absolute -top-1 -right-1";
+        bolinhaLogo.title = "Loja fechada";
+        avisoFechada.classList.remove("hidden");
+        if (btnEnviarPedido) {
+          btnEnviarPedido.disabled = true;
+          btnEnviarPedido.className = "w-full bg-stone-800 text-stone-400 font-black py-4 rounded-2xl text-sm tracking-wide cursor-not-allowed border border-stone-700";
+          btnEnviarPedido.textContent = "LOJA FECHADA NO MOMENTO";
+        }
+      }
+
+      document.getElementById("bannerTitulo").textContent = formatarTituloComFoguinho(state.config.bannerTitulo);
+      document.getElementById("bannerDescricao").textContent = state.config.bannerDescricao || "";
+      document.getElementById("seloAnimadoBigN").textContent = state.config.seloBigN || "⚡ MAIS PEDIDA • BIG N";
+
+      const precoBigN = obterPrecoBigNAtual();
+      const precoEl = document.getElementById("precoDestaqueBigN");
+      if (precoBigN !== null) {
+        precoEl.textContent = formatarMoeda(precoBigN);
+        precoEl.classList.remove("hidden");
+      } else {
+        precoEl.classList.add("hidden");
+      }
+
+      const fotoBigN = document.getElementById("fotoDestaqueBigN");
+      fotoBigN.src = state.config.fotoBigN || FOTO_BIG_N_PADRAO;
+
+      document.getElementById("chavePixExibida").textContent = state.config.chavePix;
+      document.getElementById("resTaxa").textContent = formatarMoeda(state.config.taxaEntrega);
+    }
+
+    function renderizarCatalogo() {
+      const termo = (document.getElementById("campoBusca").value || "").toLowerCase().trim();
+      const ativos = state.produtos.filter((p) => p.ativo !== false);
+      const categoriasFixas = ["Batatas", "Bebidas"];
+
+      const catEl = document.getElementById("listaCategorias");
+      catEl.innerHTML = categoriasFixas
+        .map((cat) => {
+          const ativa = cat === categoriaAtiva;
+          return `<button type="button" onclick="selecionarCategoria('${cat.replace(/'/g, "\\'")}')" class="w-full py-2.5 px-4 rounded-xl text-sm font-extrabold text-center transition ${
+            ativa
+              ? "bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md shadow-orange-950/60 border border-amber-300/30"
+              : "bg-[#171310] hover:bg-[#231c18] text-amber-100 border border-orange-500/20"
+          }">${cat}</button>`;
+        })
+        .join("");
+
+      const filtrados = ativos.filter((p) => {
+        const catProd = normalizarCategoria(p.categoria);
+        const matchCat = !termo ? catProd === categoriaAtiva : true;
+        const matchBusca = !termo || p.nome.toLowerCase().includes(termo) || p.descricao.toLowerCase().includes(termo);
+        return matchCat && matchBusca;
+      });
+
+      const prodEl = document.getElementById("listaProdutos");
+      prodEl.innerHTML = filtrados
+        .map((p) => {
+          const catLabel = normalizarCategoria(p.categoria);
+          const destaqueBig = /^BIG\s/i.test(p.nome);
+          const isBigN = p.id === 101 || /^BIG\s*N$/i.test(p.nome);
+          const precoExibido = isBigN ? obterPrecoBigNAtual() : Number(p.preco || 0);
+          return `
+          <div class="card-produto rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative">
+                <img src="${p.foto || criarFotoIlustrativa(p.nome, catLabel, "#9a3412")}" alt="${p.nome}" class="w-full h-36 object-cover bg-[#0c0a09]" />
+                ${destaqueBig ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400 text-[#170f0a] shadow">Porção BIG</span>` : ""}
+              </div>
+              <div class="p-4">
+                <span class="text-[11px] uppercase tracking-wider text-amber-300/85 font-bold">${catLabel}</span>
+                <h3 class="font-extrabold text-base text-white mt-0.5">${p.nome}</h3>
+                <p class="text-xs text-amber-100/70 mt-1 leading-relaxed">${p.descricao}</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4 flex items-center justify-between pt-2.5 border-t border-orange-500/15">
+              <span class="font-black text-base text-emerald-400">${precoExibido !== null && precoExibido > 0 ? formatarMoeda(precoExibido) : "Sob consulta"}</span>
+              <button type="button" onclick="abrirModalProduto(${p.id})" class="bg-gradient-to-r from-orange-600 to-amber-500 hover:brightness-110 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition">
+                + Escolher
+              </button>
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    function selecionarCategoria(cat) {
+      categoriaAtiva = normalizarCategoria(cat);
+      renderizarCatalogo();
+    }
+
+    function abrirModalProduto(id) {
+      produtoEmModal = state.produtos.find((p) => p.id === id);
+      if (!produtoEmModal) return;
+      qtdModal = 1;
+      const catLabel = normalizarCategoria(produtoEmModal.categoria);
+      document.getElementById("mpFoto").src = produtoEmModal.foto || criarFotoIlustrativa(produtoEmModal.nome, catLabel, "#9a3412");
+      document.getElementById("mpNome").textContent = produtoEmModal.nome;
+      document.getElementById("mpDescricao").textContent = produtoEmModal.descricao;
+      document.getElementById("mpObs").value = "";
+      document.getElementById("mpQtd").textContent = "1";
+
+      const opcoes = produtoEmModal.opcoes || [];
+      document.getElementById("mpOpcoes").classList.toggle("hidden", opcoes.length === 0);
+      document.getElementById("mpListaOpcoes").innerHTML = opcoes
+        .map(
+          (op, idx) => `
+          <label class="flex items-center justify-between bg-[#1b1512] border border-orange-500/20 rounded-xl px-3 py-2 text-xs cursor-pointer">
+            <span class="flex items-center gap-2 text-amber-50">
+              <input type="radio" name="mpOpcao" value="${idx}" ${idx === 0 ? "checked" : ""} onchange="calcularPrecoModal()" />
+              <span>${op.nome}</span>
+            </span>
+            <span class="text-amber-200/80">${op.extra > 0 ? `+ ${formatarMoeda(op.extra)}` : "Incluso"}</span>
+          </label>`
+        )
+        .join("");
+
+      const adicionais = produtoEmModal.adicionais || [];
+      document.getElementById("mpAdicionaisBox").classList.toggle("hidden", adicionais.length === 0);
+      document.getElementById("mpListaAdicionais").innerHTML = adicionais
+        .map(
+          (ad, idx) => `
+          <label class="flex items-center justify-between bg-[#1b1512] border border-orange-500/20 rounded-xl px-3 py-2 text-xs cursor-pointer">
+            <span class="flex items-center gap-2 text-amber-50">
+              <input type="checkbox" class="mp-add" value="${idx}" onchange="calcularPrecoModal()" />
+              <span>${ad.nome}</span>
+            </span>
+            <span class="text-emerald-400">+ ${formatarMoeda(ad.preco)}</span>
+          </label>`
+        )
+        .join("");
+
+      calcularPrecoModal();
+      const modal = document.getElementById("modalProduto");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fecharModalProduto() {
+      const modal = document.getElementById("modalProduto");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      produtoEmModal = null;
+    }
+
+    function alterarQtdModal(delta) {
+      qtdModal = Math.max(1, qtdModal + delta);
+      document.getElementById("mpQtd").textContent = String(qtdModal);
+      calcularPrecoModal();
+    }
+
+    function obterPrecoBaseProduto(prod) {
+      if (!prod) return 0;
+      if (prod.id === 101 || /^BIG\s*N$/i.test(prod.nome)) {
+        const pBigN = obterPrecoBigNAtual();
+        return pBigN !== null ? pBigN : 0;
+      }
+      return Number(prod.preco || 0);
+    }
+
+    function calcularPrecoModal() {
+      if (!produtoEmModal) return 0;
+      const opcoes = produtoEmModal.opcoes || [];
+      const checkedOp = document.querySelector('input[name="mpOpcao"]:checked');
+      const extraOp = checkedOp && opcoes[Number(checkedOp.value)] ? Number(opcoes[Number(checkedOp.value)].extra || 0) : 0;
+
+      const adicionais = produtoEmModal.adicionais || [];
+      let extraAdd = 0;
+      document.querySelectorAll(".mp-add:checked").forEach((el) => {
+        const ad = adicionais[Number(el.value)];
+        if (ad) extraAdd += Number(ad.preco || 0);
+      });
+
+      const unit = obterPrecoBaseProduto(produtoEmModal) + extraOp + extraAdd;
+      const total = unit * qtdModal;
+      document.getElementById("mpPrecoTotal").textContent = formatarMoeda(total);
+      return total;
+    }
+
+    function confirmarAdicionarItem() {
+      if (!produtoEmModal) return;
+      const opcoes = produtoEmModal.opcoes || [];
+      const checkedOp = document.querySelector('input[name="mpOpcao"]:checked');
+      const opcaoSelecionada = checkedOp && opcoes[Number(checkedOp.value)] ? opcoes[Number(checkedOp.value)].nome : "";
+      const extraOp = checkedOp && opcoes[Number(checkedOp.value)] ? Number(opcoes[Number(checkedOp.value)].extra || 0) : 0;
+
+      const adicionais = produtoEmModal.adicionais || [];
+      const addsSelecionados = [];
+      let extraAdd = 0;
+      document.querySelectorAll(".mp-add:checked").forEach((el) => {
+        const ad = adicionais[Number(el.value)];
+        if (ad) {
+          addsSelecionados.push(ad.nome);
+          extraAdd += Number(ad.preco || 0);
+        }
+      });
+
+      const unit = obterPrecoBaseProduto(produtoEmModal) + extraOp + extraAdd;
+      const subtotal = unit * qtdModal;
+      const obs = document.getElementById("mpObs").value.trim();
+
+      carrinho.push({
+        uid: Date.now() + Math.random(),
+        nome: produtoEmModal.nome,
+        opcao: opcaoSelecionada,
+        adicionais: addsSelecionados,
+        observacao: obs,
+        quantidade: qtdModal,
+        unit,
+        subtotal
+      });
+
+      fecharModalProduto();
+      atualizarBarraCarrinho();
+    }
+
+    function atualizarBarraCarrinho() {
+      const qtd = carrinho.reduce((acc, i) => acc + i.quantidade, 0);
+      const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+      document.getElementById("qtdSacolaTopo").textContent = String(qtd);
+      document.getElementById("totalBarraCarrinho").textContent = formatarMoeda(sub);
+      document.getElementById("barraCarrinho").classList.toggle("hidden", qtd === 0);
+    }
+
+    function abrirCarrinho() {
+      if (carrinho.length === 0) return;
+      renderizarItensCheckout();
+      atualizarCamposPagamento();
+      const modal = document.getElementById("modalCheckout");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fecharCarrinho() {
+      const modal = document.getElementById("modalCheckout");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderizarItensCheckout() {
+      const el = document.getElementById("itensCarrinhoLista");
+      el.innerHTML = carrinho
+        .map(
+          (item, idx) => `
+          <div class="bg-[#1b1512] border border-orange-500/20 rounded-xl p-3 flex items-start justify-between gap-2 text-xs">
+            <div>
+              <p class="font-bold text-white">${item.quantidade}x ${item.nome} ${item.opcao ? `(${item.opcao})` : ""}</p>
+              ${item.adicionais.length ? `<p class="text-amber-200/70">+ ${item.adicionais.join(", ")}</p>` : ""}
+              ${item.observacao ? `<p class="text-amber-300">Obs: ${item.observacao}</p>` : ""}
+              <p class="text-emerald-400 font-bold mt-1">${formatarMoeda(item.subtotal)}</p>
+            </div>
+            <button type="button" onclick="removerItemCarrinho(${idx})" class="text-rose-400 hover:text-rose-300 font-bold px-2">Remover</button>
+          </div>`
+        )
+        .join("");
+
+      const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+      const taxa = Number(state.config.taxaEntrega || 0);
+      document.getElementById("resSubtotal").textContent = formatarMoeda(sub);
+      document.getElementById("resTaxa").textContent = formatarMoeda(taxa);
+      document.getElementById("resTotal").textContent = formatarMoeda(sub + taxa);
+      calcularTrocoPreview();
+    }
+
+    function removerItemCarrinho(idx) {
+      carrinho.splice(idx, 1);
+      atualizarBarraCarrinho();
+      if (carrinho.length === 0) {
+        fecharCarrinho();
+      } else {
+        renderizarItensCheckout();
+      }
+    }
+
+    function selecionarMetodoPagamento(metodo) {
+      document.getElementById("pagMetodo").value = metodo;
+      document.getElementById("btnPagPIX").classList.toggle("ativo", metodo === "PIX");
+      document.getElementById("btnPagCartao").classList.toggle("ativo", metodo === "Cartão na entrega");
+      document.getElementById("btnPagDinheiro").classList.toggle("ativo", metodo === "Dinheiro");
+      atualizarCamposPagamento();
+    }
+
+    function atualizarCamposPagamento() {
+      const metodo = document.getElementById("pagMetodo").value;
+      document.getElementById("blocoPix").classList.toggle("hidden", metodo !== "PIX");
+      document.getElementById("blocoDinheiro").classList.toggle("hidden", metodo !== "Dinheiro");
+      calcularTrocoPreview();
+    }
+
+    function copiarChavePix() {
+      const chave = state.config.chavePix || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(chave).catch(() => {});
+      }
+      alert("Chave PIX copiada: " + chave);
+    }
+
+    function aoSelecionarComprovante(event) {
+      const arquivo = event.target.files && event.target.files[0];
+      if (!arquivo) {
+        comprovanteSelecionado = null;
+        document.getElementById("nomeComprovantePix").textContent = "Nenhum arquivo escolhido";
+        return;
+      }
+      comprovanteSelecionado = {
+        nome: arquivo.name,
+        tamanho: arquivo.size,
+        tipo: arquivo.type
+      };
+      document.getElementById("nomeComprovantePix").textContent = arquivo.name;
+    }
+
+    function calcularTrocoPreview() {
+      const precisa = document.getElementById("precisaTroco").checked;
+      document.getElementById("campoValorTrocoBox").classList.toggle("hidden", !precisa);
+      const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+      const total = sub + Number(state.config.taxaEntrega || 0);
+      const valorDado = Number(document.getElementById("valorTrocoPara").value || 0);
+      const el = document.getElementById("textoTrocoCalculado");
+      if (!precisa) {
+        el.textContent = "";
+        return;
+      }
+      if (valorDado > total) {
+        el.textContent = `Troco a levar: ${formatarMoeda(valorDado - total)}`;
+      } else {
+        el.textContent = `Total do pedido: ${formatarMoeda(total)}`;
+      }
+    }
+
+    function formatarResumoProdutosTexto(itens) {
+      return itens
+        .map((item) => {
+          const op = item.opcao ? ` (${item.opcao})` : "";
+          const add = item.adicionais && item.adicionais.length ? `\n  Adicionais: ${item.adicionais.join(", ")}` : "";
+          const obs = item.observacao ? `\n  Obs: ${item.observacao}` : "";
+          return `- ${item.quantidade}x ${item.nome}${op} (${formatarMoeda(item.subtotal)})${add}${obs}`;
+        })
+        .join("\n");
+    }
+
+    function aoEnviarPedidoForm(event) {
+      if (event && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
+      if (state.config.lojaAberta === false) {
+        alert("A loja está fechada no momento e não está recebendo pedidos.");
+        return;
+      }
+      if (carrinho.length === 0) return;
+
+      const cliente = document.getElementById("cliNome").value.trim();
+      const telefone = document.getElementById("cliTelefone").value.trim();
+      const enderecoRua = document.getElementById("cliEndereco").value.trim();
+      const numeroCasa = document.getElementById("cliNumero").value.trim();
+      const bairro = document.getElementById("cliBairro").value.trim();
+      const referencia = document.getElementById("cliReferencia").value.trim();
+      const metodoPag = document.getElementById("pagMetodo").value;
+
+      const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+      const taxa = Number(state.config.taxaEntrega || 0);
+      const totalNum = sub + taxa;
+      const totalFormatado = totalNum.toFixed(2);
+
+      let pagamentoDescricao = metodoPag;
+      if (metodoPag === "Dinheiro") {
+        const precisaTroco = document.getElementById("precisaTroco").checked;
+        const trocoPara = Number(document.getElementById("valorTrocoPara").value || 0);
+        pagamentoDescricao = precisaTroco && trocoPara > 0
+          ? `Dinheiro (Troco para R$ ${trocoPara.toFixed(2)})`
+          : "Dinheiro (Sem troco)";
+      } else if (metodoPag === "PIX") {
+        pagamentoDescricao = comprovanteSelecionado
+          ? `PIX (Comprovante selecionado: ${comprovanteSelecionado.nome} — enviar na conversa)`
+          : "PIX (Enviar comprovante na conversa)";
+      }
+
+      const enderecoCompleto = `${enderecoRua}, nº ${numeroCasa} - ${bairro}${referencia ? ` (Ref: ${referencia})` : ""}`;
+      const produtosTexto = formatarResumoProdutosTexto(carrinho);
+
+      const texto = `NOVO PEDIDO
+
+Cliente: ${cliente}
+Telefone: ${telefone}
+Endereço: ${enderecoCompleto}
+
+Produtos:
+${produtosTexto}
+
+Pagamento: ${pagamentoDescricao}
+Total: R$ ${totalFormatado}`;
+
+      const numeroDestino = higienizarWhatsApp(state.config.whatsapp);
+      const mensagemCodificada = encodeURIComponent(texto);
+      const linkWhatsApp = `https://wa.me/${numeroDestino}?text=${mensagemCodificada}`;
+
+      const pedidoId = Math.floor(1000 + Math.random() * 9000);
+      const novoPedido = {
+        id: pedidoId,
+        status: "Recebido",
+        criadoEm: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        cliente,
+        telefone,
+        endereco: enderecoCompleto,
+        produtosTexto,
+        pagamento: pagamentoDescricao,
+        total: totalNum,
+        comprovantePix: comprovanteSelecionado,
+        resumoTexto: texto,
+        linkWhatsApp
+      };
+
+      state.pedidos.unshift(novoPedido);
+      state.ultimoReciboTexto = texto;
+      state.ultimoLinkWhatsApp = linkWhatsApp;
+      state.ultimoComprovantePix = metodoPag === "PIX" ? comprovanteSelecionado || { nome: "pendente" } : null;
+      salvarEstado(false);
+
+      const caixaConf = document.getElementById("caixaConfirmacao");
+      document.getElementById("confirmacaoId").textContent = `Pedido #${pedidoId}`;
+      document.getElementById("previewRecibo").textContent = texto;
+      const linkEl = document.getElementById("linkWhatsAppDireto");
+      linkEl.href = linkWhatsApp;
+      document.getElementById("avisoPixConfirmacao").classList.toggle("hidden", metodoPag !== "PIX");
+      caixaConf.classList.remove("hidden");
+
+      carrinho = [];
+      atualizarBarraCarrinho();
+      fecharCarrinho();
+
+      try {
+        if (window.top && window.top !== window) {
+          window.top.location.href = linkWhatsApp;
+        } else {
+          window.location.href = linkWhatsApp;
+        }
+      } catch {
+        window.location.href = linkWhatsApp;
+      }
+    }
+
+    function copiarReciboAtual() {
+      const txt = state.ultimoReciboTexto || "";
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      alert("Recibo copiado!");
+    }
+
+    // PAINEL ADMIN
+    function abrirModalAdmin() {
+      const modal = document.getElementById("modalAdmin");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fecharModalAdmin() {
+      const modal = document.getElementById("modalAdmin");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function entrarAdmin() {
+      const senha = document.getElementById("adminSenhaInput").value;
+      if (senha !== state.config.senhaAdmin) {
+        alert("Senha incorreta.");
+        return;
+      }
+      document.getElementById("adminLoginBox").classList.add("hidden");
+      document.getElementById("adminConteudoBox").classList.remove("hidden");
+      carregarCamposConfig();
+      renderizarAdminPedidos();
+      renderizarAdminProdutos();
+      trocarAbaAdmin("pedidos");
+    }
+
+    function trocarAbaAdmin(aba) {
+      document.getElementById("abaAdminPedidos").classList.toggle("hidden", aba !== "pedidos");
+      document.getElementById("abaAdminProdutos").classList.toggle("hidden", aba !== "produtos");
+      document.getElementById("abaAdminConfig").classList.toggle("hidden", aba !== "config");
+    }
+
+    function renderizarAdminPedidos() {
+      document.getElementById("qtdPedidosAdmin").textContent = String(state.pedidos.length);
+      const statusLista = ["Recebido", "Em preparo", "Saiu para entrega", "Entregue"];
+      const el = document.getElementById("abaAdminPedidos");
+      if (state.pedidos.length === 0) {
+        el.innerHTML = `<p class="text-xs text-amber-100/70">Nenhum pedido recebido ainda.</p>`;
+        return;
+      }
+      el.innerHTML = state.pedidos
+        .map(
+          (p) => `
+          <div class="bg-[#1b1512] border border-orange-500/20 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-white">#${p.id} • ${p.cliente} (${p.criadoEm})</span>
+              <select onchange="alterarStatusPedido(${p.id}, this.value)" class="campo-preto rounded-lg px-2 py-1">
+                ${statusLista.map((st) => `<option value="${st}" ${p.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </div>
+            <pre class="bg-[#0b0908] p-2.5 rounded-lg text-amber-100 whitespace-pre-wrap">${p.resumoTexto}</pre>
+            <a href="${p.linkWhatsApp}" target="_top" rel="noopener noreferrer" class="inline-block bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-bold">
+              Abrir link WhatsApp
+            </a>
+          </div>`
+        )
+        .join("");
+    }
+
+    function alterarStatusPedido(id, novoStatus) {
+      const ped = state.pedidos.find((x) => x.id === id);
+      if (!ped) return;
+      ped.status = novoStatus;
+      salvarEstado(false);
+    }
+
+    function renderizarAdminProdutos() {
+      const el = document.getElementById("listaAdminProdutos");
+      el.innerHTML = state.produtos
+        .map((p) => {
+          const catLabel = normalizarCategoria(p.categoria);
+          const isBigN = p.id === 101 || /^BIG\s*N$/i.test(p.nome);
+          const precoMostrar = isBigN ? obterPrecoBigNAtual() : Number(p.preco || 0);
+          return `
+          <div class="bg-[#1b1512] border border-orange-500/20 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5">
+              <img src="${p.foto || criarFotoIlustrativa(p.nome, catLabel, "#9a3412")}" alt="${p.nome}" class="w-11 h-11 rounded-lg object-cover shrink-0" />
+              <div>
+                <p class="font-bold text-white">${p.nome} <span class="text-amber-300/75">(${catLabel})</span></p>
+                <p class="text-xs text-amber-100/70 line-clamp-1">${p.descricao || ""}</p>
+                <p class="text-emerald-400 font-semibold">${precoMostrar !== null && precoMostrar > 0 ? formatarMoeda(precoMostrar) : "Sem preço definido"} • ${p.ativo !== false ? "Ativo" : "Desativado"}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="abrirEditorProduto(${p.id})" class="bg-[#261e1a] hover:bg-[#332823] text-white px-2.5 py-1.5 rounded-lg font-semibold border border-orange-500/20">Foto / Descrição</button>
+              <button type="button" onclick="editarPrecoProduto(${p.id})" class="bg-[#261e1a] hover:bg-[#332823] text-white px-2.5 py-1.5 rounded-lg font-semibold border border-orange-500/20">${isBigN ? "Preço / Remover" : "Alterar preço"}</button>
+              <button type="button" onclick="alternarAtivoProduto(${p.id})" class="bg-[#261e1a] hover:bg-[#332823] text-white px-2.5 py-1.5 rounded-lg font-semibold border border-orange-500/20">${p.ativo !== false ? "Desativar" : "Ativar"}</button>
+              <button type="button" onclick="excluirProduto(${p.id})" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1.5 rounded-lg font-bold">Excluir</button>
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    function excluirProduto(id) {
+      const p = state.produtos.find((x) => x.id === id);
+      if (!p) return;
+      if (!confirm(`Deseja realmente excluir "${p.nome}"?`)) return;
+      state.produtos = state.produtos.filter((x) => x.id !== id);
+      if (produtoEditandoId === id) {
+        fecharEditorProduto();
+      }
+      salvarEstado();
+      renderizarCatalogo();
+      renderizarAdminProdutos();
+    }
+
+    function abrirEditorProduto(id) {
+      const p = state.produtos.find((x) => x.id === id);
+      if (!p) return;
+      produtoEditandoId = id;
+      fotoEdicaoProdutoTemp = "";
+      document.getElementById("editProdTitulo").textContent = p.nome;
+      document.getElementById("editProdNome").value = p.nome || "";
+      document.getElementById("editProdCat").value = normalizarCategoria(p.categoria);
+      document.getElementById("editProdFotoUrl").value = p.foto && !p.foto.startsWith("data:") ? p.foto : "";
+      document.getElementById("editProdDesc").value = p.descricao || "";
+      document.getElementById("editProdArquivo").value = "";
+      document.getElementById("editorProdutoBox").classList.remove("hidden");
+    }
+
+    function fecharEditorProduto() {
+      produtoEditandoId = null;
+      fotoEdicaoProdutoTemp = "";
+      document.getElementById("editorProdutoBox").classList.add("hidden");
+    }
+
+    function aoEscolherFotoEdicaoProduto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        fotoEdicaoProdutoTemp = String(reader.result || "");
+        document.getElementById("editProdFotoUrl").value = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function salvarEdicaoProduto() {
+      if (produtoEditandoId === null) return;
+      const p = state.produtos.find((x) => x.id === produtoEditandoId);
+      if (!p) return;
+
+      p.nome = document.getElementById("editProdNome").value.trim() || p.nome;
+      p.categoria = normalizarCategoria(document.getElementById("editProdCat").value);
+      p.descricao = document.getElementById("editProdDesc").value.trim();
+      const fotoCampo = document.getElementById("editProdFotoUrl").value.trim();
+
+      if (fotoEdicaoProdutoTemp) {
+        p.foto = fotoEdicaoProdutoTemp;
+      } else if (fotoCampo.startsWith("http") || fotoCampo.startsWith("data:")) {
+        p.foto = fotoCampo;
+      }
+
+      if (p.id === 101 || /^BIG\s*N$/i.test(p.nome)) {
+        state.config.fotoBigN = p.foto;
+        state.config.bannerTitulo = formatarTituloComFoguinho(p.nome);
+        if (p.descricao) state.config.bannerDescricao = p.descricao;
+      }
+
+      salvarEstado();
+      fecharEditorProduto();
+      aplicarTema();
+      renderizarCatalogo();
+      renderizarAdminProdutos();
+      alert("Alterações salvas!");
+    }
+
+    function aoEscolherFotoNovoProduto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        fotoNovoProdutoTemp = String(reader.result || "");
+        document.getElementById("novoProdFoto").value = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function adicionarNovoProduto() {
+      const nome = document.getElementById("novoProdNome").value.trim();
+      const categoria = normalizarCategoria(document.getElementById("novoProdCat").value);
+      const preco = Number(document.getElementById("novoProdPreco").value);
+      const fotoInput = document.getElementById("novoProdFoto").value.trim();
+      const descricao = document.getElementById("novoProdDesc").value.trim() || (categoria === "Bebidas" ? "Bebida gelada." : "Batata recheada.");
+      if (!nome || !preco) {
+        alert("Preencha nome e preço.");
+        return;
+      }
+      const fotoFinal = fotoNovoProdutoTemp || (fotoInput.startsWith("http") || fotoInput.startsWith("data:") ? fotoInput : criarFotoIlustrativa(nome, categoria, "#9a3412"));
+      state.produtos.unshift({
+        id: Date.now(),
+        nome,
+        categoria,
+        preco,
+        descricao,
+        foto: fotoFinal,
+        ativo: true,
+        opcoes: categoria === "Bebidas" ? [{ nome: "Lata 350ml", extra: 0 }, { nome: "1 Litro", extra: 4.0 }] : [],
+        adicionais: categoria === "Bebidas" ? [] : []
+      });
+      fotoNovoProdutoTemp = "";
+      salvarEstado();
+      document.getElementById("novoProdNome").value = "";
+      document.getElementById("novoProdPreco").value = "";
+      document.getElementById("novoProdFoto").value = "";
+      document.getElementById("novoProdDesc").value = "";
+      renderizarCatalogo();
+      renderizarAdminProdutos();
+    }
+
+    function editarPrecoProduto(id) {
+      const p = state.produtos.find((x) => x.id === id);
+      if (!p) return;
+      const isBigN = p.id === 101 || /^BIG\s*N$/i.test(p.nome);
+      const valorAtual = isBigN ? (obterPrecoBigNAtual() ?? "") : String(p.preco);
+      const novo = prompt(
+        isBigN
+          ? "Novo preço da Batata Big N (ex: 59.99) ou deixe vazio / 0 para retirar o preço:"
+          : "Novo preço (ex: 25.90):",
+        String(valorAtual)
+      );
+      if (novo === null) return;
+      const limpo = String(novo).replace(",", ".").trim();
+      if (isBigN && (limpo === "" || Number(limpo) <= 0)) {
+        state.config.precoBigN = "";
+        p.preco = 0;
+        salvarEstado();
+        aplicarTema();
+        renderizarCatalogo();
+        renderizarAdminProdutos();
+        return;
+      }
+      const num = Number(limpo);
+      if (!num || num <= 0) return;
+      p.preco = num;
+      if (isBigN) {
+        state.config.precoBigN = num;
+        aplicarTema();
+      }
+      salvarEstado();
+      renderizarCatalogo();
+      renderizarAdminProdutos();
+    }
+
+    function alternarAtivoProduto(id) {
+      const p = state.produtos.find((x) => x.id === id);
+      if (!p) return;
+      p.ativo = p.ativo === false ? true : false;
+      salvarEstado();
+      renderizarCatalogo();
+      renderizarAdminProdutos();
+    }
+
+    function aoEscolherLogo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        state.config.logoUrl = dataUrl;
+        document.getElementById("cfgLogoUrl").value = file.name;
+        salvarEstado();
+        aplicarTema();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function aoEscolherFotoBigN(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        state.config.fotoBigN = dataUrl;
+        const prodBigN = state.produtos.find((p) => p.id === 101 || /^BIG\s*N$/i.test(p.nome));
+        if (prodBigN) prodBigN.foto = dataUrl;
+        document.getElementById("cfgFotoBigNUrl").value = file.name;
+        salvarEstado();
+        aplicarTema();
+        renderizarCatalogo();
+        renderizarAdminProdutos();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function carregarCamposConfig() {
+      document.getElementById("cfgNomeLoja").value = state.config.nomeLoja;
+      document.getElementById("cfgLojaAberta").value = state.config.lojaAberta !== false ? "true" : "false";
+      document.getElementById("cfgLogoUrl").value = state.config.logoUrl && !state.config.logoUrl.startsWith("data:") ? state.config.logoUrl : "";
+      document.getElementById("cfgWhatsapp").value = state.config.whatsapp;
+      document.getElementById("cfgPix").value = state.config.chavePix;
+      document.getElementById("cfgTaxa").value = state.config.taxaEntrega;
+      const pBigN = obterPrecoBigNAtual();
+      document.getElementById("cfgPrecoBigN").value = pBigN !== null ? String(pBigN) : "";
+      document.getElementById("cfgSeloBigN").value = state.config.seloBigN || "⚡ MAIS PEDIDA • BIG N";
+      document.getElementById("cfgFotoBigNUrl").value = state.config.fotoBigN && !state.config.fotoBigN.startsWith("data:") ? state.config.fotoBigN : "";
+      document.getElementById("cfgCor").value = state.config.corPrimaria;
+      document.getElementById("cfgSenha").value = state.config.senhaAdmin;
+      document.getElementById("cfgFirebaseUrl").value = state.config.firebaseUrl || FIREBASE_DB_URL_PADRAO;
+      document.getElementById("cfgBannerTitulo").value = formatarTituloComFoguinho(state.config.bannerTitulo);
+      document.getElementById("cfgBannerDesc").value = state.config.bannerDescricao;
+    }
+
+    function salvarConfigAdmin() {
+      const logoDigitada = document.getElementById("cfgLogoUrl").value.trim();
+      if (logoDigitada.startsWith("http") || logoDigitada.startsWith("data:")) {
+        state.config.logoUrl = logoDigitada;
+      } else if (!logoDigitada && state.config.logoUrl && !state.config.logoUrl.startsWith("data:")) {
+        state.config.logoUrl = "";
+      }
+
+      const fotoBigNDigitada = document.getElementById("cfgFotoBigNUrl").value.trim();
+      if (fotoBigNDigitada.startsWith("http") || fotoBigNDigitada.startsWith("data:")) {
+        state.config.fotoBigN = fotoBigNDigitada;
+      }
+
+      state.config.nomeLoja = document.getElementById("cfgNomeLoja").value.trim() || "Batataria Dois Irmãos";
+      state.config.lojaAberta = document.getElementById("cfgLojaAberta").value === "true";
+      state.config.whatsapp = higienizarWhatsApp(document.getElementById("cfgWhatsapp").value);
+      state.config.chavePix = document.getElementById("cfgPix").value.trim();
+      state.config.taxaEntrega = Number(document.getElementById("cfgTaxa").value || 0);
+
+      const precoBigNInput = document.getElementById("cfgPrecoBigN").value.trim();
+      if (precoBigNInput === "" || Number(precoBigNInput) <= 0) {
+        state.config.precoBigN = "";
+      } else {
+        state.config.precoBigN = Number(precoBigNInput);
+      }
+
+      const prodBigN = state.produtos.find((p) => p.id === 101 || /^BIG\s*N$/i.test(p.nome));
+      if (prodBigN) {
+        prodBigN.preco = state.config.precoBigN !== "" ? Number(state.config.precoBigN) : 0;
+        if (state.config.fotoBigN) prodBigN.foto = state.config.fotoBigN;
+      }
+
+      state.config.seloBigN = document.getElementById("cfgSeloBigN").value.trim() || "⚡ MAIS PEDIDA • BIG N";
+      state.config.corPrimaria = document.getElementById("cfgCor").value || "#f97316";
+      state.config.senhaAdmin = document.getElementById("cfgSenha").value.trim() || "071420";
+      state.config.firebaseUrl = document.getElementById("cfgFirebaseUrl").value.trim().replace(/\/+$/, "") || FIREBASE_DB_URL_PADRAO;
+      state.config.bannerTitulo = formatarTituloComFoguinho(document.getElementById("cfgBannerTitulo").value);
+      state.config.bannerDescricao = document.getElementById("cfgBannerDesc").value.trim();
+      salvarEstado();
+      aplicarTema();
+      renderizarCatalogo();
+      renderizarAdminProdutos();
+      alert("Configurações salvas!");
+    }
+
+    function baixarHtmlAtualizado() {
+      const snapshot = {
+        config: state.config,
+        produtos: state.produtos
+      };
+      const jsonEmbutido = JSON.stringify(snapshot).replace(/<\/script>/gi, "<\\/script>");
+      const markerStart = "// __EMBEDDED_STATE_START__";
+      const markerEnd = "// __EMBEDDED_STATE_END__";
+      const blocoInjecao = `${markerStart}\n      const __EMBUTIDO__ = ${jsonEmbutido};\n      if (__EMBUTIDO__ && Array.isArray(__EMBUTIDO__.produtos)) {\n        state.config = { ...state.config, ...(__EMBUTIDO__.config || {}) };\n        state.produtos = __EMBUTIDO__.produtos.map((p) => ({ ...p, categoria: normalizarCategoria(p.categoria) }));\n        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));\n      }\n      ${markerEnd}`;
+
+      let htmlAtual = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const alvoInit = "iniciarEfeitoBatatasCaindo();";
+      if (htmlAtual.includes(markerStart) && htmlAtual.includes(markerEnd)) {
+        htmlAtual = htmlAtual.replace(new RegExp(`${markerStart}[\\s\\S]*?${markerEnd}`), blocoInjecao);
+      } else if (htmlAtual.includes(alvoInit)) {
+        htmlAtual = htmlAtual.replace(alvoInit, `${blocoInjecao}\n      ${alvoInit}`);
+      }
+
+      const blob = new Blob([htmlAtual], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    iniciarEfeitoBatatasCaindo();
+    aplicarTema();
+    renderizarCatalogo();
+    atualizarBarraCarrinho();
+    carregarDaNuvemSeDisponivel();
+  </script>
+</body>
+</html>
